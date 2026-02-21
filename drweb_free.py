@@ -3,16 +3,14 @@ import json
 import hashlib
 import datetime
 import threading
+import math
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
+from tkinter import messagebox, filedialog
 from pathlib import Path
-import zipfile
-import tempfile
 import shutil
 from updater import Updater
 from theme import DrWebTheme
 import ttkbootstrap as ttk
-from ttkbootstrap.constants import *
 
 class DrWebFree:
     def __init__(self):
@@ -86,7 +84,7 @@ class DrWebFree:
                 entropy = 0
                 for count in counts.values():
                     p = count / len(data)
-                    entropy -= p * (p.bit_length() - 1)
+                    entropy -= p * math.log2(p)
                     
                 return entropy > 7
         except:
@@ -97,7 +95,9 @@ class DrWebFree:
         try:
             with open(file_path, 'rb') as f:
                 header = f.read(4)
-                return header in self.heuristic_rules['packers']
+                header_hex = header.hex().upper()
+                packers = {key.upper(): value for key, value in self.heuristic_rules.get('packers', {}).items()}
+                return header_hex in packers
         except:
             return False
             
@@ -160,6 +160,7 @@ class DrWebFree:
     def scan_directory(self, directory_path, progress_callback=None):
         """Сканирование директории"""
         scan_results = []
+        total_files = sum(len(files) for _, _, files in os.walk(directory_path))
         self.scan_stats = {
             'total_files': 0,
             'infected_files': 0,
@@ -182,8 +183,7 @@ class DrWebFree:
                             self.scan_stats['cleaned_files'] += 1
                             
                     if progress_callback:
-                        progress = (self.scan_stats['total_files'] / 
-                                  sum(1 for _, _, files in os.walk(directory_path) for _ in files) * 100)
+                        progress = (self.scan_stats['total_files'] / total_files * 100) if total_files else 100
                         progress_callback(progress)
                         
         except Exception as e:

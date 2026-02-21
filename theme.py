@@ -1,7 +1,5 @@
 import tkinter as tk
-from tkinter import ttk
 import ttkbootstrap as ttk
-from ttkbootstrap.constants import *
 
 class DrWebTheme:
     def __init__(self):
@@ -75,9 +73,10 @@ class DrWebTheme:
                          style='DrWeb.Header.TLabel')
         return label
         
-    def create_stats_label(self, parent, text):
+    def create_stats_label(self, parent, text=None, **kwargs):
         label = ttk.Label(parent,
                          text=text,
+                         **kwargs,
                          style='DrWeb.Stats.TLabel')
         return label
         
@@ -130,9 +129,17 @@ class DrWebTheme:
         
     def create_tooltip(self, widget, text):
         def show_tooltip(event):
-            x, y, _, _ = widget.bbox("insert")
+            bbox = widget.bbox("insert")
+            if bbox:
+                x, y, _, _ = bbox
+            else:
+                x, y = 0, widget.winfo_height()
             x += widget.winfo_rootx() + 25
             y += widget.winfo_rooty() + 20
+
+            if getattr(widget, "_tooltip", None):
+                return
+
             tooltip = tk.Toplevel(widget)
             tooltip.wm_overrideredirect(True)
             tooltip.wm_geometry(f"+{x}+{y}")
@@ -145,10 +152,13 @@ class DrWebTheme:
                             borderwidth=1,
                             padding=5)
             label.pack()
+            widget._tooltip = tooltip
             
         def hide_tooltip(event):
-            tooltip = event.widget.winfo_children()[0]
-            tooltip.destroy()
+            tooltip = getattr(widget, "_tooltip", None)
+            if tooltip:
+                tooltip.destroy()
+                widget._tooltip = None
             
         widget.bind('<Enter>', show_tooltip)
-        widget.bind('<Leave>', hide_tooltip) 
+        widget.bind('<Leave>', hide_tooltip)

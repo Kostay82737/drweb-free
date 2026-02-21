@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dr.Web Free Web Scanner</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; color:#2c3e50; margin:0; }
+    .container { max-width: 760px; margin: 50px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    h1 { margin-top: 0; }
+    .upload { display:flex; gap:10px; flex-wrap:wrap; }
+    input[type=file] { padding: 8px; border:1px solid #ddd; border-radius:8px; background:#fff; }
+    button { background:#2ecc71; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; }
+    button:hover { opacity:.92; }
+    .error { margin-top: 14px; padding: 10px; border-radius: 8px; background:#ffe9e9; color:#b23b3b; }
+    .card { margin-top: 20px; padding: 16px; border-radius: 10px; border:1px solid #e2e8f0; }
+    .infected { border-color:#f5b0b0; background:#fff7f7; }
+    .clean { border-color:#b7e7c5; background:#f7fff9; }
+    ul { margin-bottom:0; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; color:#fff; }
+    .badge.bad { background:#e74c3c; }
+    .badge.good { background:#27ae60; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Dr.Web Free Web Scanner</h1>
+    <p>Загрузите файл, и сервис проверит его по сигнатурам и эвристике.</p>
+
+    <form class="upload" action="/scan" method="post" enctype="multipart/form-data">
+      <input type="file" name="file" required />
+      <button type="submit">Проверить</button>
+    </form>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+      <div class="card {% if result.is_infected %}infected{% else %}clean{% endif %}">
+        <h3>Результат для: {{ filename }}</h3>
+        {% if result.is_infected %}
+          <span class="badge bad">Обнаружены угрозы</span>
+          <ul>
+            {% for threat in result.threats %}
+              <li>{{ threat }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span class="badge good">Угроз не найдено</span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
